@@ -247,11 +247,6 @@ class MCPProxy:
         method = pending.method if pending is not None else parsed.get("method")
         method_str = method if isinstance(method, str) else None
         tool_name = pending.tool_name if pending is not None else None
-        latency_ms = (
-            round((time.monotonic() - pending.started_monotonic) * 1000.0, 3)
-            if pending is not None
-            else None
-        )
 
         ctx = InterceptContext(
             jsonrpc_id=jsonrpc_id,
@@ -264,6 +259,11 @@ class MCPProxy:
             ctx=ctx,
             parsed=parsed,
             default_bytes=raw_line,
+        )
+        latency_ms = (
+            round((time.monotonic() - pending.started_monotonic) * 1000.0, 3)
+            if pending is not None
+            else None
         )
 
         self._record(

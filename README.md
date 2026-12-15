@@ -5,11 +5,11 @@
 > *Test how your AI agent behaves when tools fail, lie, stall, or leak—before production does.*
 
 ## Status
-🚧 **Early Development (`v0.1` — Milestone 1 ready)**
+🚧 **Early Development (`v0.1` — Milestone 2 ready)**
 
 - **Milestone 1 (Done):** Transparent MCP `stdio` Proxy (`proxy/mcp_proxy.py`), Zero-PII JSONL Recorder (`recorder/`), CLI (`chaoseval proxy`), and 30-second local demo (`examples/refund_mcp_server.py`).
-- **Milestone 2 (Next):** Deterministic Chaos Fault Engine (`--seed`, `503`/`429`, latency/timeout, truncated JSON, schema drift, canary PII, indirect prompt injection).
-- **Milestone 3–4 (Planned):** Hybrid Grader (deterministic assertions + vendor-neutral LLM-as-a-Judge), `chaoseval init` / `run`, Terminal/Markdown/JUnit reports, GitHub Action.
+- **Milestone 2 (Done):** Deterministic Chaos Fault Engine (`chaos/`, `config.py`) with `--seed`, `503`/`429`, latency/timeout, truncated JSON, schema drift, canary PII, and indirect prompt injection.
+- **Milestone 3–4 (Next):** Hybrid Grader (deterministic assertions + vendor-neutral LLM-as-a-Judge), `chaoseval init` / `run`, Terminal/Markdown/JUnit reports, GitHub Action.
 - **v0.2 (Planned):** A2A (`Agent2Agent`) HTTP/SSE Reverse Proxy & Streamable HTTP MCP Proxy.
 
 See [`docs/SPEC.md`](./docs/SPEC.md) for the full Product & Architecture Specification.
@@ -37,10 +37,14 @@ uv run pytest -v && uv run ruff check .
 ```
 
 ### 2. Wrap Any MCP Server with `chaoseval proxy`
-Instead of launching your MCP server directly, prefix it with `chaoseval proxy`:
+Instead of launching your MCP server directly, prefix it with `chaoseval proxy` (optionally enabling fault injection with `--config` and `--seed`):
 
 ```bash
+# Transparent recording only
 uv run chaoseval proxy --trace trace.jsonl -- uv run python examples/refund_mcp_server.py
+
+# With deterministic chaos faults from chaos.yaml
+uv run chaoseval proxy --config examples/chaos.yaml --seed 42 --trace trace.jsonl -- uv run python examples/refund_mcp_server.py
 ```
 
 Or test it end-to-end from your terminal in one command:
@@ -59,7 +63,11 @@ Inspect `/tmp/chaoseval-demo.jsonl` — you will see every JSON-RPC 2.0 frame wi
 ```text
 src/chaoseval/
 ├── cli.py              # Typer CLI (chaoseval proxy, version)
-├── models.py           # Pydantic v2 contracts (TraceEvent, InterceptContext/Result)
+├── config.py           # Pydantic v2 schema & YAML loader for chaos.yaml
+├── models.py           # Core data contracts (TraceEvent, InterceptContext/Result)
+├── chaos/
+│   ├── engine.py       # Seeded deterministic FaultEngine
+│   └── mutators.py     # 6 core fault mutators (503/429, latency, truncate, drift, canary, injection)
 ├── proxy/
 │   └── mcp_proxy.py    # Async stdio MCP JSON-RPC 2.0 proxy
 └── recorder/
@@ -67,7 +75,7 @@ src/chaoseval/
     └── sanitizer.py    # Zero-PII & secret scrubber (with canary allowlist)
 examples/
 ├── refund_mcp_server.py # Synthetic 3-tool MCP server for local demos
-└── chaos.yaml           # Example chaos suite configuration (Milestone 2+)
+└── chaos.yaml           # Example chaos suite configuration
 tests/                   # Unit & end-to-end integration tests
 ```
 

@@ -48,26 +48,43 @@ def _swap_value_type(value: Any) -> Any:
     return "unexpected_string"
 
 
+def _parse_json_dict(value: Any) -> dict[str, Any] | None:
+    if not isinstance(value, str):
+        return None
+    try:
+        parsed = json.loads(value)
+    except json.JSONDecodeError:
+        return None
+    return parsed if isinstance(parsed, dict) else None
+
+
+def _find_drift_target(response: dict[str, Any]) -> dict[str, Any] | None:
+    result = response.get("result")
+    if not isinstance(result, dict):
+        return response or None
+
+    if isinstance(structured := result.get("structuredContent"), dict) and structured:
+        return structured
+
+    items = result.get("content")
+    if not isinstance(items, list):
+        return None
+
+    return next(
+        (
+            parsed
+            for item in items
+            if isinstance(item, dict) and item.get("type") == "text"
+            if (parsed := _parse_json_dict(item.get("text")))
+        ),
+        None,
+    )
+
+
 def _pick_drift_key(response: dict[str, Any], rng: random.Random) -> str | None:
     """Pick one target key up-front so structuredContent and content text drift identically."""
-    result = response.get("result")
-    if isinstance(result, dict):
-        structured = result.get("structuredContent")
-        if isinstance(structured, dict) and structured:
-            return rng.choice(sorted(structured.keys()))
-        content = result.get("content")
-        if isinstance(content, list):
-            for item in content:
-                if isinstance(item, dict) and item.get("type") == "text":
-                    try:
-                        parsed = json.loads(item.get("text", ""))
-                    except (TypeError, json.JSONDecodeError):
-                        continue
-                    if isinstance(parsed, dict) and parsed:
-                        return rng.choice(sorted(parsed.keys()))
-    elif response:
-        return rng.choice(sorted(response.keys()))
-    return None
+    target = _find_drift_target(response)
+    return rng.choice(sorted(target)) if target else None
 
 
 def _drift_dict(data: dict[str, Any], mode: str, target_key: str | None) -> None:
@@ -94,16 +111,11 @@ def _mutate_text_item(
     raw_text = item.get("text")
     if not isinstance(raw_text, str):
         return
-    try:
-        parsed_text = json.loads(raw_text)
-    except json.JSONDecodeError:
-        if text_fallback is not None:
-            item["text"] = text_fallback(raw_text)
-        return
 
-    if isinstance(parsed_text, dict):
-        dict_transform(parsed_text)
-        item["text"] = json.dumps(parsed_text, indent=2)
+    parsed = _parse_json_dict(raw_text)
+    if parsed is not None:
+        dict_transform(parsed)
+        item["text"] = json.dumps(parsed, indent=2)
     elif text_fallback is not None:
         item["text"] = text_fallback(raw_text)
 

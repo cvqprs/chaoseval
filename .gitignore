@@ -22,6 +22,7 @@ htmlcov/
 # ChaosEval local traces & reports
 .chaoseval/
 *.trace.jsonl
+chaoseval-trace.jsonl
 
 # OS & Editors
 .DS_Store

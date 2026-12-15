@@ -1,0 +1,59 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "chaoseval"
+version = "0.1.0.dev0"
+description = "Vendor-neutral Chaos Engineering & Reliability Testing for AI Agents and MCP tools."
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.12"
+authors = [
+    { name = "ChaosEval Contributors" },
+]
+keywords = ["mcp", "ai-agents", "chaos-engineering", "reliability", "evals", "llm"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Testing",
+]
+dependencies = [
+    "httpx>=0.28.0",
+    "mcp>=2.0.0",
+    "pydantic>=2.10.0",
+    "pyyaml>=6.0.2",
+    "typer>=0.15.0",
+]
+
+[project.scripts]
+chaoseval = "chaoseval.cli:app"
+
+[project.urls]
+Homepage = "https://chaoseval.com"
+Repository = "https://github.com/cvqprs/chaoseval"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.25.0",
+    "ruff>=0.8.0",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/chaoseval"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]

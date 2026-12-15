@@ -32,3 +32,15 @@
 - **Status:** Zatwierdzona
 - **Decyzja:** Nazwa produktu i paczki: **`chaoseval`**, domena **`chaoseval.com`**, repozytorium **`github.com/cvqprs/chaoseval`**, licencja OSS: **Apache-2.0**.
 - **Konsekwencje:** Spójny branding 1:1 we wszystkich kanałach i bezpieczna licencja korporacyjna pod przyszłe monetyzowane warstwy Cloud/Enterprise.
+
+---
+
+## ADR-005: Kolejność protokołów — Rdzeń Protocol-Agnostic (MCP w v0.1 → A2A w v0.2)
+- **Data:** 2026-12-15
+- **Status:** Zatwierdzona
+- **Kontekst:** Wybór pierwszego protokołu dla warstwy proxy: MCP (Agent ↔ Narzędzia, komunikacja pionowa, szeroka adopcja devów) vs. A2A (Agent ↔ Agent, komunikacja pozioma, nisza multi-agent enterprise). Oba protokoły opierają się na wspólnym fundamencie JSON-RPC 2.0.
+- **Decyzja:** Wybieramy **Opcję A**:
+  - Rdzeń (`chaos/`, `recorder/`, `evaluator/`, `models.py`) projektujemy jako **protocol-agnostic** na poziomie JSON-RPC 2.0 (w tym pole `protocol` w `TraceEvent`, domyślnie `"mcp"`).
+  - **v0.1:** Pierwszy adapter to `proxy/mcp_proxy.py` (`MCPProxy`) dla **MCP (`stdio`)** — maksymalna szybkość walidacji i adopcji.
+  - **v0.2:** Kolejny adapter to **A2A HTTP/SSE Reverse Proxy** (`proxy/a2a_proxy.py`, FastAPI/`httpx`) obok MCP `Streamable HTTP`, otwierający scenariusze multi-agent (Infinite Delegation / Ping-Pong, Byzantine subagent, Cross-Agent PII Leak, SSE Stream Drop).
+- **Konsekwencje:** Szybki start z szeroką bazą użytkowników MCP bez zamykania drogi do rynku Multi-Agent A2A i bez przepisywania rdzenia w v0.2.

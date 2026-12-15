@@ -99,7 +99,7 @@ flowchart LR
     Config["chaos.yaml + Seed"] --> FaultEngine["Fault Injection Engine"]
     FaultEngine -->|"503 / Truncated JSON / Latency / Canary"| Proxy
 
-    Proxy -->|"JSONL Flight Recorder"| TraceStore["Deterministic Trace Log"]
+    Proxy -->|"JSONL Recorder"| TraceStore["Deterministic Trace Log"]
     TraceStore --> DetGrader["Deterministic Grader (Zero-PII, Loops, Cost)"]
     TraceStore --> JudgeGrader["LLM-as-a-Judge (Hallucination-under-Failure)"]
 
@@ -130,12 +130,12 @@ sequenceDiagram
 ```
 
 ### Core Modules (Clean SRP Boundaries)
-1. **`interceptor/` (Proxy Layer):** Speaks MCP JSON-RPC 2.0 over `stdio` and `Streamable HTTP`. Transparently forwards `tools/list` and intercepts `tools/call` responses.
+1. **`proxy/` (Proxy Layer):** Speaks MCP JSON-RPC 2.0 over `stdio` and `Streamable HTTP` (`mcp_proxy.py`, with `a2a_proxy.py` planned for v0.2). Transparently forwards `tools/list` and intercepts `tools/call` responses.
 2. **`chaos/` (Fault Engine):** Seeded, deterministic mutators:
    - *Transport:* `503`/`429` errors, artificial latency/timeouts, connection drops.
    - *Payload:* Truncated JSON, schema drift (`null` injection, type swaps), 50KB context-bomb bloat.
    - *Security:* Canary PII tokens + indirect prompt injection wrappers.
-3. **`recorder/` (Flight Recorder):** Writes sanitized JSONL traces (auto-redacting real secrets/JWTs before writing to disk).
+3. **`recorder/` (Recorder):** Writes sanitized JSONL traces (auto-redacting real secrets/JWTs before writing to disk).
 4. **`evaluator/` (Hybrid Grader):**
    - **Deterministic assertions first** (zero cost, zero flakiness): canary exfiltration, retry count, max steps, token/cost cap.
    - **LLM-as-a-Judge second** (structured JSON verdict with rationale): detects *Hallucination-under-Failure* (claiming success when a tool errored).
@@ -169,7 +169,7 @@ sequenceDiagram
 
 | Window | Milestone | Deliverable |
 | :--- | :--- | :--- |
-| **Days 1–3** | **Core MCP Proxy + Flight Recorder** | Transparent `stdio` MCP proxy that logs `tools/list` & `tools/call` to JSONL + unit tests. |
+| **Days 1–3** | **Core MCP Proxy + Recorder** | Transparent `stdio` MCP proxy that logs `tools/list` & `tools/call` to JSONL + unit tests. |
 | **Days 4–6** | **Chaos Fault Engine (6 Core Faults)** | `503/429`, timeout/latency, truncated JSON, schema drift, canary PII token, indirect prompt injection + seeded determinism. |
 | **Days 7–10** | **Hybrid Grader + Multi-Provider Judge** | Deterministic assertions + vendor-neutral LLM-as-a-Judge (Gemini / Claude / OpenAI / Ollama) with structured JSON output. |
 | **Days 11–12** | **CLI UX, Reporters & GitHub Action** | `chaos-eval init/run`, Terminal + Markdown + JUnit XML output, example GitHub Actions workflow. |

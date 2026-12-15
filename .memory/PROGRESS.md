@@ -9,11 +9,11 @@
 
 ## Faza 1: MVP v0.1 — Local MCP Chaos Proxy & Hybrid Grader (Cel: 2 tygodnie)
 
-### Milestone 1 (Dni 1–3): Szkielet + Core MCP Proxy + Flight Recorder
-- [ ] Konfiguracja `pyproject.toml` (`uv`, Python 3.12+, `pytest`, `ruff`) + `LICENSE` (Apache-2.0).
-- [ ] Przezroczyste MCP Proxy (`stdio`) przekazujące JSON-RPC 2.0 (`tools/list`, `tools/call`).
-- [ ] Flight Recorder zapisujący ślady do JSONL z maskowaniem Zero-PII.
-- [ ] Przykładowy serwer MCP (`examples/refund_mcp_server.py`) + `examples/chaos.yaml` (demo w 30 sekund).
+### Milestone 1 (Dni 1–3): Szkielet + Core MCP Proxy + Recorder *(lokalnie gotowe do review na `feature/m1-proxy-recorder`)*
+- [x] Konfiguracja `pyproject.toml` (`uv`, Python 3.12+, `pytest`, `ruff`) + `LICENSE` (Apache-2.0).
+- [x] Przezroczyste MCP Proxy (`stdio`) przekazujące JSON-RPC 2.0 (`tools/list`, `tools/call`).
+- [x] Recorder zapisujący ślady do JSONL z maskowaniem Zero-PII i polem `protocol` (gotowość pod A2A w v0.2).
+- [x] Przykładowy serwer MCP (`examples/refund_mcp_server.py`) + `examples/chaos.yaml` (demo w 30 sekund).
 
 ### Milestone 2 (Dni 4–6): Silnik Usterek (Chaos Fault Engine)
 - [ ] Deterministyczne ziarno losowości (`--seed`).
@@ -33,6 +33,7 @@
 ---
 
 ## Faza 2: v0.2+ — Rozwój Komercyjny (Przyszłość)
+- [ ] Adapter **A2A HTTP/SSE Reverse Proxy** (`proxy/a2a_proxy.py`, zgodnie z ADR-005) dla systemów Multi-Agent.
 - [ ] Tryb `Streamable HTTP` MCP Proxy oraz generyczny HTTP Tool Proxy (dla agentów bez MCP).
 - [ ] Porównywarka FinOps: macierz *Koszt vs. Odporność* między modelami (np. Gemini Hydrogen vs. Neon vs. Carbon).
 - [ ] Podpisywany raport zgodności **ISO 27001 / EU AI Act** (PDF/HTML).

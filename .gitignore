@@ -28,3 +28,8 @@ chaoseval-trace.jsonl
 .DS_Store
 .vscode/
 .idea/
+
+# Local AI assistant rules & project memory (kept local, excluded from OSS repo)
+.memory/
+.gemini/
+GEMINI.md
